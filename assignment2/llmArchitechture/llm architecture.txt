@@ -1,0 +1,88 @@
+                         ┌──────────────────────────────────────────┐
+                         │  👤 USER  ──►  Chat UI  ──►  API Gateway │  (1)
+                         │         auth · rate limit · TLS          │
+                         └────────────────────┬─────────────────────┘
+                                              ▼
+                         ┌──────────────────────────────────────────┐
+                         │        ORCHESTRATION LAYER               │  (2)
+                         │   "conductor": owns the request state    │
+                         └──────┬───────────────────────────┬───────┘
+                                ▼                           │
+                    ┌───────────────────────┐               │
+                    │  Input Guardrails     │               │
+                    │  PII · injection ·    │──blocked──► Refusal
+                    │  policy filter        │               │
+                    └───────────┬───────────┘               │
+                                ▼ ok                        │
+                    ┌───────────────────────┐               │
+                    │  Memory Retrieval     │               │  (3)
+                    │  short-term + long    │               │
+                    └───────────┬───────────┘               │
+                                ▼                           │
+                    ┌───────────────────────┐               │
+                    │  Query Understanding  │               │  (4)
+                    │  intent · rewrite ·   │               │
+                    │  tool selection       │               │
+                    └───────────┬───────────┘               │
+                                ▼                           │
+                             ╔══════╗                       │
+                             ║Needs ║  no                   │
+                             ║ RAG? ╠──────────────────┐    │
+                             ╚══╦═══╝                  │    │
+                          yes   ▼                      │    │
+                    ┌───────────────────────┐          │    │
+                    │  Retrieval Service    │          │    │  (5)
+                    │  ┌─────┐  ┌────────┐  │          │    │
+                    │  │VecDB│  │SQL/Web │  │          │    │
+                    │  └──┬──┘  └───┬────┘  │          │    │
+                    └─────┴─────────┴───────┘          │    │
+                                ▼                      │    │
+                    ┌───────────────────────┐          │    │
+                    │   Prompt Assembly     │◄─────────┘    │  (6)
+                    │  system + history +   │               │
+                    │  context + tool specs │               │
+                    └───────────┬───────────┘               │
+                                ▼                           │
+                    ┌───────────────────────┐               │
+                    │  LLM Inference        │◄──────────────┘  (7)
+                    │  provider router      │
+                    │  (OpenAI / Anthropic  │
+                    │   / self-hosted)      │
+                    └───────────┬───────────┘
+                                ▼
+                             ╔══════╗
+                             ║ Tool ║  yes
+                             ║call? ╠══════► ┌──────────────────┐
+                             ╚══╦═══╝        │  Tool Executor   │  (8)
+                          no    │            │  schema validate │
+                                │            │  authZ checks    │
+                                │            └────────┬─────────┘
+                                │                     ▼
+                                │            ┌──────────────────┐
+                                │            │ External Systems │
+                                │            │ CRM · payments   │
+                                │            └────────┬─────────┘
+                                │                     │
+                                │            result ──┘
+                                │                     │
+                                │        (loop back to Orchestration /
+                                │         LLM with tool result)
+                                ▼
+                    ┌───────────────────────┐
+                    │  Output Guardrails    │               │  (9)
+                    │  safety · PII · fmt   │──violation──► redact/regenerate
+                    └───────────┬───────────┘
+                                ▼ ok
+                    ┌───────────────────────┐
+                    │  Memory Write         │               │  (10)
+                    │  append turn · sum.   │
+                    └───────────┬───────────┘
+                                ▼
+                    ┌───────────────────────┐
+                    │ Response Formatter    │───► USER
+                    └───────────────────────┘
+
+  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+   CROSS-CUTTING: every step (2)(3)(5)(6)(7)(8)(9) emits logs,
+   traces and metrics → Observability → Evaluation & Feedback Loop
+   → tunes prompts / retrieval / model choice back into Orchestration.
