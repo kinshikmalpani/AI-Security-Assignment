@@ -15,3 +15,10 @@ As the amount of data increases, comparing every stored vector becomes inefficie
 Vector databases also support features such as **metadata filtering**, which narrows down search results based on specific conditions, and **hybrid search**, which combines semantic similarity with traditional keyword search.
 
 These capabilities make vector databases particularly useful in recommendation systems, semantic search and LLM-based applications that use Retrieval-Augmented Generation (RAG).
+
+# Hypothetical Problem: Internal Organizational Knowledge Chatbot
+The objective is to develop an LLM-based chatbot that answers employee queries using company policies, technical documentation and internal reports.
+
+The documents are divided into smaller chunks, converted into vector embeddings and stored in a vector database. When an employee submits a query, the system performs a similarity search to retrieve relevant information from the stored documents. This information is then provided to the LLM as additional context to generate accurate and relevant responses.
+
+This approach allows the chatbot to access updated organizational information without requiring the LLM to be retrained whenever the documents change.
