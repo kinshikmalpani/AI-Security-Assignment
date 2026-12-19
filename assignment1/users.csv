@@ -1,0 +1,23 @@
+name,email,age
+Aarav Mehta,aarav.mehta@example.com,23
+Ananya Sharma,ananya.sharma@example.com,21
+Rohan Gupta,rohan.gupta@example.com,27
+Ishita Jain,ishita.jain@example.com,22
+Aditya Verma,aditya.verma@example.com,25
+Meera Shah,meera.shah@example.com,24
+Vivaan Patel,vivaan.patel@example.com,29
+Saanvi Agarwal,saanvi.agarwal@example.com,20
+Arjun Kapoor,arjun.kapoor@example.com,32
+Kavya Joshi,kavya.joshi@example.com,26
+Dhruv Singh,dhruv.singh@example.com,28
+Riya Malhotra,riya.malhotra@example.com,23
+Kabir Bansal,kabir.bansal@example.com,35
+Avni Desai,avni.desai@example.com,24
+Yash Choudhary,yash.choudhary@example.com,30
+Aarav Mehta,aarav.mehta@example.com,23
+Nikhil Rao,nikhil.invalid,25
+Sneha Reddy,,22
+,unknown@example.com,24
+Priya Nair,priya.nair@example.com,-5
+Rahul Sinha,rahul.sinha@example.com,abc
+Neha Kumar,neha.kumar@example.com,
